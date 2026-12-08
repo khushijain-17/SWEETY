@@ -6,6 +6,7 @@ import DailyReadings from '../components/DailyReadings.jsx';
 import ReportCard from '../components/ReportCard.jsx';
 import MonthChart from '../components/MonthChart.jsx';
 import History from '../components/History.jsx';
+import DrSweety from '../components/DrSweety.jsx';
 
 export default function Dashboard({ session, onLogout }) {
   const [date, setDate] = useState(today);
@@ -14,6 +15,14 @@ export default function Dashboard({ session, onLogout }) {
   const [error, setError] = useState('');
   // Changing this number reloads the report after a save or delete.
   const [version, setVersion] = useState(0);
+  const [toast, setToast] = useState('');
+
+  // Hide the success message after a few seconds.
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(''), 2500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   // Every request goes through here, so an expired token logs the user out.
   const request = useCallback(
@@ -59,6 +68,7 @@ export default function Dashboard({ session, onLogout }) {
     try {
       await request(`/readings/${reading.id}`, { method: 'DELETE' });
       refresh();
+      setToast('Reading deleted');
     } catch (err) {
       setError(err.message);
     }
@@ -69,13 +79,21 @@ export default function Dashboard({ session, onLogout }) {
 
   return (
     <main>
-      <header>
-        <h1>Sweety</h1>
-        <span>
+      <header className="topbar">
+        <h1 className="brand">Sweety</h1>
+        <span className="user">
           Hi, {session.user.name}{' '}
           <button className="secondary" onClick={onLogout}>Log out</button>
         </span>
       </header>
+
+      <section className="hero">
+        <DrSweety className="mini" />
+        <div>
+          <h2>Dr. Sweety says</h2>
+          <p>Small steps every day. Pick a date and log your reading.</p>
+        </div>
+      </section>
 
       <label className="date-picker">
         Selected date
@@ -90,6 +108,7 @@ export default function Dashboard({ session, onLogout }) {
         request={request}
         onSaved={(savedDate) => {
           setDate(savedDate);
+          setToast(editing ? 'Reading updated ✨' : 'Reading saved 💗');
           refresh();
         }}
         onCancel={() => setEditing(null)}
@@ -116,6 +135,7 @@ export default function Dashboard({ session, onLogout }) {
       {!current && !error && <p className="muted">Loading…</p>}
 
       <History request={request} version={version} onSelectDate={changeDate} />
+      {toast && <div className="toast" role="status">{toast}</div>}
     </main>
   );
 }

@@ -1,12 +1,13 @@
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useState } from 'react';
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { SLOTS, formatDate } from '../utils.js';
 
 // Colours checked to stay distinguishable for colour-blind users.
 const COLORS = {
-  morning_fasting: '#257de0',
-  after_breakfast: '#f47230',
-  after_lunch: '#00b894',
-  after_dinner: '#f2a600',
+  morning_fasting: '#d6336c',
+  after_breakfast: '#257de0',
+  after_lunch: '#d99100',
+  after_dinner: '#00a888',
 };
 
 // Turns a flat list into one row per day: { day: 3, after_lunch: 140, ... }
@@ -19,7 +20,27 @@ function toRows({ to, readings }) {
   return rows;
 }
 
+function ChartTooltip({ active, payload, label, month }) {
+  if (!active || !payload?.length) return null;
+  // The area and the line share a data key, so show each slot only once.
+  const items = [...new Map(payload.map((item) => [item.dataKey, item])).values()];
+  return (
+    <div className="chart-tip">
+      <strong>{formatDate(`${month}-${String(label).padStart(2, '0')}`)}</strong>
+      {items.map((item) => (
+        <div key={item.dataKey}>
+          <i style={{ background: COLORS[item.dataKey] }} />
+          {SLOTS[item.dataKey]}: <b>{item.value}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function MonthChart({ report }) {
+  const [selected, setSelected] = useState('all');
+  const shown = selected === 'all' ? Object.keys(SLOTS) : [selected];
+
   return (
     <section className="card">
       <h2>Readings this month (mg/dl)</h2>
@@ -29,26 +50,54 @@ export default function MonthChart({ report }) {
       {report.count === 0 ? (
         <p>No readings to chart yet.</p>
       ) : (
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={toRows(report)} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-            <CartesianGrid stroke="#eceef1" vertical={false} />
-            <XAxis dataKey="day" fontSize={12} />
-            <YAxis fontSize={12} domain={['auto', 'auto']} />
-            <Tooltip labelFormatter={(day) => formatDate(`${report.to.slice(0, 8)}${String(day).padStart(2, '0')}`)} />
-            <Legend itemSorter={null} formatter={(label) => <span style={{ color: '#1f2933' }}>{label}</span>} />
-            {Object.entries(SLOTS).map(([slot, label]) => (
-              <Line
-                key={slot}
-                dataKey={slot}
-                name={label}
-                stroke={COLORS[slot]}
-                strokeWidth={2}
-                dot={{ r: 4 }}
-                isAnimationActive={false}
-              />
+        <>
+          {/* These buttons are also the legend. */}
+          <div className="chips">
+            {[['all', 'All'], ...Object.entries(SLOTS)].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className="chip"
+                aria-pressed={selected === key}
+                onClick={() => setSelected(key)}
+              >
+                {key !== 'all' && <i style={{ background: COLORS[key] }} />}
+                {label}
+              </button>
             ))}
-          </LineChart>
-        </ResponsiveContainer>
+          </div>
+          <ResponsiveContainer width="100%" height={300}>
+            <ComposedChart data={toRows(report)} margin={{ top: 12, right: 12, left: -16, bottom: 0 }}>
+              <defs>
+                {Object.entries(COLORS).map(([key, color]) => (
+                  <linearGradient key={key} id={`fill-${key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={color} stopOpacity={0.3} />
+                    <stop offset="100%" stopColor={color} stopOpacity={0} />
+                  </linearGradient>
+                ))}
+              </defs>
+              <CartesianGrid stroke="#f6e4ea" vertical={false} />
+              <XAxis dataKey="day" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis fontSize={12} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
+              <Tooltip content={<ChartTooltip month={report.to.slice(0, 7)} />} />
+              {selected !== 'all' && (
+                <Area type="monotone" dataKey={selected} stroke="none" fill={`url(#fill-${selected})`} />
+              )}
+              {shown.map((slot) => (
+                <Line
+                  key={slot}
+                  type="monotone"
+                  dataKey={slot}
+                  stroke={COLORS[slot]}
+                  strokeWidth={3}
+                  dot={{ r: 4, fill: '#fff', strokeWidth: 2 }}
+                  activeDot={{ r: 7 }}
+                  animationDuration={900}
+                />
+              ))}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </>
       )}
     </section>
   );
