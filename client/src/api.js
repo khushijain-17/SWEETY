@@ -1,0 +1,24 @@
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+
+// Small wrapper around fetch. Throws an Error with the server's message.
+export async function api(path, { method = 'GET', body, token } = {}) {
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method, headers, body: body && JSON.stringify(body) });
+  } catch {
+    throw new Error('Cannot reach the server. Is it running?');
+  }
+  if (res.status === 204) return null;
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || 'Something went wrong.');
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
