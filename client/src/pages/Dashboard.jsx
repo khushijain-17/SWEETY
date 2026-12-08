@@ -108,7 +108,7 @@ export default function Dashboard({ session, onLogout }) {
         request={request}
         onSaved={(savedDate) => {
           setDate(savedDate);
-          setToast(editing ? 'Reading updated ✨' : 'Reading saved 💗');
+          setToast(editing ? 'Reading updated ✨' : 'Reading saved ✅');
           refresh();
         }}
         onCancel={() => setEditing(null)}

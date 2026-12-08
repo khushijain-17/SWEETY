@@ -4,10 +4,10 @@ import { SLOTS, formatDate } from '../utils.js';
 
 // Colours checked to stay distinguishable for colour-blind users.
 const COLORS = {
-  morning_fasting: '#d6336c',
-  after_breakfast: '#257de0',
-  after_lunch: '#d99100',
-  after_dinner: '#00a888',
+  morning_fasting: '#00969a',
+  after_breakfast: '#6a4ce2',
+  after_lunch: '#e59c00',
+  after_dinner: '#b8431f',
 };
 
 // Turns a flat list into one row per day: { day: 3, after_lunch: 140, ... }
@@ -76,7 +76,7 @@ export default function MonthChart({ report }) {
                   </linearGradient>
                 ))}
               </defs>
-              <CartesianGrid stroke="#f6e4ea" vertical={false} />
+              <CartesianGrid stroke="#e6eef0" vertical={false} />
               <XAxis dataKey="day" fontSize={12} tickLine={false} axisLine={false} />
               <YAxis fontSize={12} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
               <Tooltip content={<ChartTooltip month={report.to.slice(0, 7)} />} />
