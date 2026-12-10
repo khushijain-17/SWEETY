@@ -6,6 +6,9 @@ const assert = require('node:assert');
 if (!process.env.TEST_DATABASE_URL) throw new Error('Set TEST_DATABASE_URL in .env');
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 process.env.JWT_SECRET ||= 'test-secret';
+// These tests register many users, so switch the rate limits off.
+process.env.LOGIN_RATE_LIMIT = '100000';
+process.env.REGISTER_RATE_LIMIT = '100000';
 
 const request = require('supertest');
 const app = require('../src/app');

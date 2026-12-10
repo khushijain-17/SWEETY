@@ -3,11 +3,14 @@ const cors = require('cors');
 const config = require('./config');
 const errorHandler = require('./middleware/errorHandler');
 const HttpError = require('./utils/HttpError');
+const { loginLimiter, registerLimiter } = require('./middleware/rateLimit');
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
 app.use(express.json({ limit: '10kb' }));
 
+app.use('/api/auth/login', loginLimiter);
+app.use('/api/auth/register', registerLimiter);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/readings', require('./routes/readings'));
 app.use('/api/reports', require('./routes/reports'));

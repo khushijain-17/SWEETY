@@ -11,5 +11,9 @@ module.exports = {
   databaseUrl: required('DATABASE_URL'),
   jwtSecret: required('JWT_SECRET'),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  // Attempts allowed per IP address. Login counts only failed attempts.
+  loginLimit: Number(process.env.LOGIN_RATE_LIMIT) || 10,
+  loginWindowMinutes: Number(process.env.LOGIN_RATE_WINDOW_MINUTES) || 15,
+  registerLimit: Number(process.env.REGISTER_RATE_LIMIT) || 20,
   timeZone: process.env.APP_TIMEZONE || 'Asia/Kolkata',
 };
