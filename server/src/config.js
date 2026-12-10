@@ -10,6 +10,9 @@ module.exports = {
   port: Number(process.env.PORT) || 4000,
   databaseUrl: required('DATABASE_URL'),
   jwtSecret: required('JWT_SECRET'),
+  cookieName: 'sweety_token',
+  // Cookies marked Secure are only sent over HTTPS, so switch this on in production.
+  cookieSecure: process.env.NODE_ENV === 'production',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   // Attempts allowed per IP address. Login counts only failed attempts.
   loginLimit: Number(process.env.LOGIN_RATE_LIMIT) || 10,

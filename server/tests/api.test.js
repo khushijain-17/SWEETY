@@ -20,13 +20,14 @@ let ravi;
 
 async function register(email) {
   const res = await request(app).post('/api/auth/register').send({ name: 'Test', email, password: 'password123' });
-  return `Bearer ${res.body.token}`;
+  // "sweety_token=abc; Path=/; HttpOnly" -> keep only "sweety_token=abc"
+  return res.headers['set-cookie'][0].split(';')[0];
 }
 
 const add = (token, body) =>
   request(app)
     .post('/api/readings')
-    .set('Authorization', token)
+    .set('Cookie', token)
     .send({ date: '2026-10-15', slot: 'after_lunch', value: 120, ...body });
 
 test.before(async () => {
@@ -96,15 +97,15 @@ test('a user cannot see, edit or delete another user\'s reading', async () => {
   const { body } = await add(asha);
   const url = `/api/readings/${body.reading.id}`;
 
-  const list = await request(app).get('/api/readings').set('Authorization', ravi);
+  const list = await request(app).get('/api/readings').set('Cookie', ravi);
   assert.deepStrictEqual(list.body.readings, []);
 
   const edit = await request(app)
     .put(url)
-    .set('Authorization', ravi)
+    .set('Cookie', ravi)
     .send({ date: '2026-10-15', slot: 'after_lunch', value: 200 });
   assert.strictEqual(edit.status, 404);
-  assert.strictEqual((await request(app).delete(url).set('Authorization', ravi)).status, 404);
+  assert.strictEqual((await request(app).delete(url).set('Cookie', ravi)).status, 404);
 });
 
 test('owner can edit and delete a reading', async () => {
@@ -113,10 +114,10 @@ test('owner can edit and delete a reading', async () => {
 
   const edit = await request(app)
     .put(url)
-    .set('Authorization', asha)
+    .set('Cookie', asha)
     .send({ date: '2026-10-15', slot: 'after_lunch', value: 130 });
   assert.strictEqual(edit.body.reading.value, 130);
-  assert.strictEqual((await request(app).delete(url).set('Authorization', asha)).status, 204);
+  assert.strictEqual((await request(app).delete(url).set('Cookie', asha)).status, 204);
 });
 
 test('report gives highest, lowest, average and count', async () => {
@@ -125,7 +126,7 @@ test('report gives highest, lowest, average and count', async () => {
   await add(asha, { slot: 'after_dinner', value: 101 });
   await add(asha, { date: '2026-10-01', value: 200 });
 
-  const res = await request(app).get('/api/reports?date=2026-10-15').set('Authorization', asha);
+  const res = await request(app).get('/api/reports?date=2026-10-15').set('Cookie', asha);
   const { daily, monthToDate, previousMonth } = res.body;
 
   assert.deepStrictEqual(
@@ -142,11 +143,38 @@ test('readings are paginated, newest first', async () => {
   await add(asha, { date: '2026-10-01' });
   await add(asha, { date: '2026-10-02' });
   await add(asha, { date: '2026-10-03' });
-  const get = (query) => request(app).get(`/api/readings${query}`).set('Authorization', asha);
+  const get = (query) => request(app).get(`/api/readings${query}`).set('Cookie', asha);
 
   const second = await get('?page=2&limit=2');
   assert.deepStrictEqual(second.body.pagination, { page: 2, limit: 2, total: 3, totalPages: 2 });
   assert.deepStrictEqual(second.body.readings.map((r) => r.date), ['2026-10-01']);
   assert.strictEqual((await get('?page=0')).status, 400);
   assert.strictEqual((await get('?limit=1000')).status, 400);
+});
+
+test('login sets an httpOnly cookie and never returns the token in the response body', async () => {
+  const res = await request(app).post('/api/auth/login').send({ email: 'asha@test.com', password: 'password123' });
+  const cookie = res.headers['set-cookie'][0];
+  assert.match(cookie, /^sweety_token=/);
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=Lax/i);
+  assert.strictEqual(res.body.token, undefined);
+  assert.strictEqual(res.body.user.email, 'asha@test.com');
+});
+
+test('/me returns the logged-in user, and needs a login', async () => {
+  const me = await request(app).get('/api/auth/me').set('Cookie', asha);
+  assert.strictEqual(me.body.user.email, 'asha@test.com');
+  assert.strictEqual((await request(app).get('/api/auth/me')).status, 401);
+});
+
+test('a forged or tampered cookie is refused', async () => {
+  const res = await request(app).get('/api/readings').set('Cookie', `${asha}x`);
+  assert.strictEqual(res.status, 401);
+});
+
+test('logout clears the cookie', async () => {
+  const res = await request(app).post('/api/auth/logout');
+  assert.strictEqual(res.status, 204);
+  assert.match(res.headers['set-cookie'][0], /^sweety_token=;/);
 });

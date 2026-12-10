@@ -1,12 +1,15 @@
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const config = require('./config');
 const errorHandler = require('./middleware/errorHandler');
 const HttpError = require('./utils/HttpError');
 const { loginLimiter, registerLimiter } = require('./middleware/rateLimit');
 
 const app = express();
-app.use(cors({ origin: config.clientOrigin }));
+// credentials: true lets the browser send the login cookie to the API.
+app.use(cors({ origin: config.clientOrigin, credentials: true }));
+app.use(cookieParser());
 app.use(express.json({ limit: '10kb' }));
 
 app.use('/api/auth/login', loginLimiter);

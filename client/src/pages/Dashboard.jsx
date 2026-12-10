@@ -28,13 +28,13 @@ export default function Dashboard({ session, onLogout }) {
   const request = useCallback(
     async (path, options) => {
       try {
-        return await api(path, { ...options, token: session.token });
+        return await api(path, options);
       } catch (err) {
         if (err.status === 401) onLogout();
         throw err;
       }
     },
-    [session.token, onLogout]
+    [onLogout]
   );
 
   useEffect(() => {

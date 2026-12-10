@@ -2,10 +2,11 @@ const jwt = require('jsonwebtoken');
 const config = require('../config');
 const HttpError = require('../utils/HttpError');
 
-// Reads "Authorization: Bearer <token>" and sets req.userId.
+// Reads the login cookie and sets req.userId.
+// The cookie is httpOnly, so JavaScript in the page can never read the token.
 function requireAuth(req, res, next) {
-  const [type, token] = (req.headers.authorization || '').split(' ');
-  if (type !== 'Bearer' || !token) throw new HttpError(401, 'Please log in.');
+  const token = req.cookies?.[config.cookieName];
+  if (!token) throw new HttpError(401, 'Please log in.');
 
   try {
     req.userId = jwt.verify(token, config.jwtSecret).userId;
