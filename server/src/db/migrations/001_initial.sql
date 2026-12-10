@@ -1,3 +1,6 @@
+-- Migration 001: the first version of the database.
+-- Uses IF NOT EXISTS, so it is also safe on a database made before migrations existed.
+
 CREATE TABLE IF NOT EXISTS users (
   id            SERIAL PRIMARY KEY,
   name          VARCHAR(100) NOT NULL,
