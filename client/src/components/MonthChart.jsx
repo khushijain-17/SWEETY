@@ -4,10 +4,10 @@ import { SLOTS, formatDate } from '../utils.js';
 
 // Colours checked to stay distinguishable for colour-blind users.
 const COLORS = {
-  morning_fasting: '#00969a',
-  after_breakfast: '#6a4ce2',
-  after_lunch: '#e59c00',
-  after_dinner: '#b8431f',
+  morning_fasting: '#4a9be0',
+  after_breakfast: '#8b7cf0',
+  after_lunch: '#cc8f2a',
+  after_dinner: '#ec6c5b',
 };
 
 // Turns a flat list into one row per day: { day: 3, after_lunch: 140, ... }
@@ -76,9 +76,9 @@ export default function MonthChart({ report }) {
                   </linearGradient>
                 ))}
               </defs>
-              <CartesianGrid stroke="#e6eef0" vertical={false} />
-              <XAxis dataKey="day" fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis fontSize={12} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
+              <CartesianGrid stroke="#21486d" vertical={false} />
+              <XAxis dataKey="day" fontSize={12} tickLine={false} axisLine={false} tick={{ fill: '#9db4c9' }} />
+              <YAxis fontSize={12} tickLine={false} axisLine={false} domain={['auto', 'auto']} tick={{ fill: '#9db4c9' }} />
               <Tooltip content={<ChartTooltip month={report.to.slice(0, 7)} />} />
               {selected !== 'all' && (
                 <Area type="monotone" dataKey={selected} stroke="none" fill={`url(#fill-${selected})`} />
@@ -90,7 +90,7 @@ export default function MonthChart({ report }) {
                   dataKey={slot}
                   stroke={COLORS[slot]}
                   strokeWidth={3}
-                  dot={{ r: 4, fill: '#fff', strokeWidth: 2 }}
+                  dot={{ r: 4, fill: '#0f2d4a', strokeWidth: 2 }}
                   activeDot={{ r: 7 }}
                   animationDuration={900}
                 />

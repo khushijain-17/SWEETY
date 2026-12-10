@@ -6,15 +6,15 @@ export default function DrSweety({ walking = false, holdingPad = false, classNam
 
   return (
     <svg className={classes} viewBox="0 0 200 330" role="img" aria-label="Dr. Sweety">
-      <ellipse cx="100" cy="316" rx="56" ry="8" fill="#d8e4e6" />
+      <ellipse cx="100" cy="316" rx="56" ry="8" fill="#061426" />
       <g className="dr-body">
         <g className="leg leg-left">
-          <rect x="76" y="226" width="20" height="76" rx="9" fill="#37505c" />
-          <path d="M72 298h24v12H74q-8-2-2-12z" fill="#fff" stroke="#37505c" strokeWidth="3" />
+          <rect x="76" y="226" width="20" height="76" rx="9" fill="#3a6ea5" />
+          <path d="M72 298h24v12H74q-8-2-2-12z" fill="#fff" stroke="#3a6ea5" strokeWidth="3" />
         </g>
         <g className="leg leg-right">
-          <rect x="104" y="226" width="20" height="76" rx="9" fill="#37505c" />
-          <path d="M104 298h24q6 10-2 12h-22z" fill="#fff" stroke="#37505c" strokeWidth="3" />
+          <rect x="104" y="226" width="20" height="76" rx="9" fill="#3a6ea5" />
+          <path d="M104 298h24q6 10-2 12h-22z" fill="#fff" stroke="#3a6ea5" strokeWidth="3" />
         </g>
 
         <path
@@ -24,9 +24,9 @@ export default function DrSweety({ walking = false, holdingPad = false, classNam
         />
 
         <path d="M70 142q30-14 60 0l14 100H56z" fill="#fff" stroke="#bfd0d4" strokeWidth="3" />
-        <path d="M86 138l14 40 14-40z" fill="#4fa3a3" />
+        <path d="M86 138l14 40 14-40z" fill="#4a9be0" />
         <path d="M100 178v64" stroke="#bfd0d4" strokeWidth="3" />
-        <path d="M114 170h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#1f7a7a" />
+        <path d="M114 170h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#2a74b5" />
         <path d="M82 142q-4 38 14 40m22-40q6 20 0 28" fill="none" stroke="#56606e" strokeWidth="3" />
 
         <g className="arm arm-left">
@@ -65,10 +65,10 @@ export default function DrSweety({ walking = false, holdingPad = false, classNam
 
         {holdingPad && (
           <g className="pad">
-            <rect x="62" y="160" width="76" height="96" rx="8" fill="#1f7a7a" />
+            <rect x="62" y="160" width="76" height="96" rx="8" fill="#2a74b5" />
             <rect x="68" y="170" width="64" height="80" rx="4" fill="#fff" />
-            <rect x="86" y="154" width="28" height="14" rx="4" fill="#37505c" />
-            <path d="M76 190h48M76 206h48M76 222h30" stroke="#b5d3d6" strokeWidth="5" strokeLinecap="round" />
+            <rect x="86" y="154" width="28" height="14" rx="4" fill="#3a6ea5" />
+            <path d="M76 190h48M76 206h48M76 222h30" stroke="#7fa6cc" strokeWidth="5" strokeLinecap="round" />
           </g>
         )}
       </g>
